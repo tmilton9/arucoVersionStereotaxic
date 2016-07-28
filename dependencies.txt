@@ -1,0 +1,9 @@
+-Python2.x
+-PyUSB
+-libusb
+-PyOpenGL
+-PyOpenGL_accelerate
+-OpenCV2.x
+-OpenGLContext
+-PyVRML97
+-opengl-python
