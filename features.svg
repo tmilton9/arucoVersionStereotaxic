@@ -1,4 +1,7 @@
-<?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg width="20cm" height="27cm" viewBox="0 0 2000 2700" xmlns="http://www.w3.org/2000/svg" version="1.1"><rect x="50" y="50" width="200" height="200" fill="white" stroke="black" />
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="20cm" height="27cm" viewBox="0 0 2000 2700" xmlns="http://www.w3.org/2000/svg" version="1.1">
+    <rect x="50" y="50" width="200" height="200" fill="white" stroke="black" />
 <rect x="100" y="100" width="100" height="100" fill="black" />
 <path d="M150.0,150.0 L164.436828594,145.928393421 C181.279795288,141.178185745,181.279795288,158.821814255,164.436828594,154.071606579 L150.0,150.0x" fill="white" stroke="none" stroke-width="0" />
 <text x="100" y="70" fill="black">0</text><rect x="250" y="50" width="200" height="200" fill="white" stroke="black" />
