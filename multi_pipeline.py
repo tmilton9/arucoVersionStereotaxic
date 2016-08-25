@@ -3,8 +3,8 @@ import cal_params
 import numpy as np
 import reference_point
 from cv2 import *
-import aruco
-aruco_detector =aruco.MarkerDetector
+# import aruco
+# aruco_detector =aruco.MarkerDetector
 
 state ={}
 camera_state ={}
@@ -43,7 +43,7 @@ def do_tick(draw_cam_view=False):
       
 if __name__ == "__main__":
     while(1):
-        
+        pipeline.setup_detector()
         do_tick()
         pipeline.draw_markers(state,'combined')
         waitKey(1)

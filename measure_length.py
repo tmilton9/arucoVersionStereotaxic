@@ -8,7 +8,7 @@ from OpenGL.GLUT import *
 
 from OpenGL.GLU import *
 import traceback
-
+import aruco
 import reference_point
 import sys
 import pipeline
@@ -30,11 +30,11 @@ def draw_func():
     glOrtho(-100,100,-100,100,-1000,1000)
     
     markers = multi_pipeline.state
-    glutil.draw_markers(markers,None) 
-   
-    pipeline.draw_markers(markers,"combined");
+    glutil.draw_markers(markers,None)
+
+    pipeline.draw_markers(markers,"combined")
     global delta_markers
-    global ref_markers;
+    global ref_markers
     if ref_markers == None:
        ref_markers = {}
        for k in markers:
@@ -66,6 +66,6 @@ def draw_func():
     pipeline.draw_markers(markers,"measured");
     pipeline.draw_markers(ref_markers,"reference");
 
-        
-
+marker_detector = aruco.MarkerDetector()
+pipeline.setup_detector()
 glutil.init_window(draw_func,key_func)

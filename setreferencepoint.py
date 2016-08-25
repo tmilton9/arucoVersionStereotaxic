@@ -8,7 +8,7 @@ from OpenGL.GLUT import *
 from OpenGL.GLU import *
 import traceback
 from cv2 import *
-
+import aruco
 import sys
 import pipeline
 import features
@@ -19,7 +19,7 @@ import glutil
 # Returns R,t
 # R = 3x3 rotation matrix
 # t = 3x1 column vector
-
+marker_detector = aruco.MarkerDetector()
 def rigid_transform_3D(A, B):
     if A.shape[0]==0 or A.shape[1]==0:
         return (np.matrix([[1,0,0],[0,1,0],[0,0,1]]),np.matrix([[0],[0],[0]]))
@@ -59,6 +59,7 @@ old_time = time.clock()
 camera_points = {}
 for d in pipeline.dev_ids:
    camera_points[d]=[]
+pipeline.setup_detector()
 
 def draw_func():
     global camera_points

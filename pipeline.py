@@ -24,13 +24,14 @@ import mcam
 import cv2
 from cv import*
 from cv2 import *
-
+from ctypes import *
 import time
 import features
 from PIL import features as im
 import numpy as np
 import cal_params
 import aruco
+
 
 #Identify the marker id and the rotation of the marker from the bitfield
 
@@ -378,7 +379,7 @@ def draw_markers(last_markers,camera_id):
         y = i/4
         x = i%4
 
-        marker_norm[y*mark_h:y*mark_h+mark_sz,x*mark_w:x*mark_w+mark_sz]=m['debug']#.reshape(mark_sz,mark_sz,3)
+        marker_norm[y*mark_h:y*mark_h+mark_sz,x*mark_w:x*mark_w+mark_sz]=m['debug'].reshape(mark_sz,mark_sz,3)
         if m['visible']:
             putText(marker_norm,'Visible',(x*mark_w+mark_sz+5,y*mark_h+10),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
             putText(marker_norm,'T: '+str(round_digits(m['marker'].Tvec[0],3))+' '+str(round_digits(m['marker'].Tvec[1],3))+' '+str(round_digits(m['marker'].Tvec[2],3))+' ',(x*mark_w+mark_sz+5,y*mark_h+25),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
@@ -388,7 +389,7 @@ def draw_markers(last_markers,camera_id):
         i=i+1
 
     imshow('Stored Markers '+camera_id,marker_norm)
-
+proj_matrix = []
 net_state ={}    
 camera_state ={}
 def do_tick(draw_cam_view=True):
@@ -398,7 +399,7 @@ def do_tick(draw_cam_view=True):
     dt = time.clock()-last_time
     print("Took "+str(dt*1000)+" ms ("+str(1./(dt+1e-9))+"fps")
     last_time = time.clock() 
-    global last_time, last_marker
+    global last_time, last_marker, proj_matrix
     cam_view=None
     for cam_num in range(0,len(devs)):
         mark_sz = 64
@@ -413,23 +414,38 @@ def do_tick(draw_cam_view=True):
         # good_markers = process_image(img, params ['matrix'],params ['distortion'],params ['dist_map1'],params ['dist_map2'],dev_id,False)
         mkr = marker_detector.detect(img,cam_param)
         mark_new = {}
-        tm = 0
+
         no_mkr = len(mkr)
-        ret_mkr = []
+        cam_param.glGetProjMatrix()
+        cam_param.GetProjectionMatrix()
+        proj_matrix = cam_param.glMatrix
+        pose_matrix = cam_param.poseMatrix
+
+
+
         for m in range (0,no_mkr,1):
             ssize = mkr[m].ssize
             mark_new['size'] = ssize
             mark_new['marker'] = mkr[m]
             image = im.Image.open(str(m)+'.png').resize((64,64)).convert('RGB')
-            mark_new['debug'] = image
+            mark_new['debug'] = np.asanyarray(image)
             mark_new['id'] = mkr[m].id
             mark_new['tvec'] = mkr[m].Tvec
             mark_new['rvec'] = mkr[m].Rvec
             mark_new['angle'] = 0
-
+            mark_new['center'] = mkr[m].getCenter()
             mkr[m].draw(img, np.array([0, 255, 0]), 2)
-            cosz = 0.5 * features.size;
-            sinz =0;
+            mkr[m].glGetModelMatrix()
+            mkr[m].GetPoseParameters()
+
+            mark_new['gl_matrix'] = mkr[m].glMatrixMkr
+            mark_new['cam_matrix'] = proj_matrix
+            mark_new['cam_pose_matrix'] = pose_matrix
+            mark_new['pose'] = mkr[m].mkrPos
+            mark_new['orentation'] = mkr[m].mkrOrent
+            sinz =0
+            cosz = 0.5 * features.size
+
 
             object_points=np.array([
                 [-cosz,-cosz,0.0000],
@@ -512,55 +528,10 @@ marker_detector = aruco.MarkerDetector()
 cam_param = aruco.CameraParameters()
 
 if __name__ == "__main__":
-    #
-    # board_config = aruco.BoardConfiguration('a_board.yml')
-    # DictFile = str("dictionary.yml")
-    # aruco.HighlyReliableMarkers.loadDictionary(DictFile)
-    # cam_param = aruco.CameraParameters()
-    # cam_param.readFromXMLFile("camera.yml")
-    # detector = aruco.BoardDetector()
-    # detector.setParams(board_config,cam_param)
-    # marker_detector.setThresholdParams(15, 6)
-    # marker_detector.setCornerRefinementMethod(aruco._aruco.MarkerDetector_SUBPIX)
-    # marker_detector.enableErosion(True)
-    # marker_detector.enableLockedCornersMethod(True)
-    # marker_detector.setWarpSize((128))
-    # marker_detector.setMinMaxSize(0.0005, 0.5)
-    # marker_vecor = aruco.MarkerVec
-    # marker_canadates = aruco.MarkerCode
+
     setup_detector()
-    #
+
     while(1):
-    #
-    #     print 'loading cam'
-    #
-    #     dt = time.clock() - last_time
-    #     print("Took " + str(dt * 1000) + " ms (" + str(1. / (dt + 1e-9)) + "fps")
-    #     last_time = time.clock()
-    #     global last_time, last_marker
-    #     cam_view = None
-    #     for cam_num in range(0, len(devs)):
-    #         last_marker = {}
-    #         dev = devs[cam_num]
-    #         dev_id = dev_ids[cam_num]
-    #         img = mcam.read_frame(dev)
-    #         if dev_id in camera_state:
-    #             last_marker = camera_state[dev_id]
-    #     # load video
-    #
-    #         markers = marker_detector.detect(img, cam_param)
-    #         likelihood = detector.detect_mat(img)
-    #         if likelihood > 0.1:
-    #             # get board and draw it
-    #             board = detector.getDetectedBoard()
-    #             board.draw(img, np.array([255, 255, 255]), 2)
-    #
-    #             print "detected ids: ", ", ".join(str(m.id) for m in board)
-    #
-    #
-    #         # show frame
-    #         cv2.imshow("frame", img)
-    #         cv2.waitKey(1)
 
         do_tick(True);
         for k in camera_state:

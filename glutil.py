@@ -3,19 +3,21 @@ OpenGL.ERROR_CHECKING=False
 from OpenGL.GL import *
 from OpenGL.arrays import vbo
 from OpenGL.GL import shaders
-
+import OpenGL.raw
 from OpenGL.GLUT import *
 
 from OpenGL.GLU import *
 import traceback
-
+import aruco
 
 import sys
-
+from cv2 import *
 import features
 import numpy as np
 import time
+
 old_time = time.clock()
+marker_detector = aruco.MarkerDetector()
 
 def visible(vis):
     if vis == GLUT_VISIBLE:
@@ -27,12 +29,63 @@ def visible(vis):
 def idle():
     glutPostRedisplay();
 
-def draw_markers(markers, reference_point):
+def draw_markers(markers):
+
+
+
+
+    # glMatrixMode(GL_MODELVIEW)
+    # glLoadIdentity()
+    # glMatrixMode(GL_PROJECTION)
+    # glLoadIdentity()
+    # glOrtho(0, 512, 0, 512, -1.0, 1.0)
+    # glViewport(0, 0, 512, 512)
+    # glDisable(GL_TEXTURE_2D)
+    # glPixelZoom(1, -1)
+    # glRasterPos3f(0, 512 - 0.5, -1.0)
+    # glDrawPixels(512, 512, GL_RGB, GL_UNSIGNED_BYTE,m['debug'])
+    # glMatrixMode(GL_PROJECTION)
+    # glLoadIdentity()
+    # glLoadMatrixd(proj_matrix)
+    #
+    #
+    # for k in markers:
+    #
+    #     m = markers[k]
+    #     if m['visible']:
+    #         glMatrixMode(GL_MODELVIEW)
+    #         glLoadIdentity()
+    #         glLoadMatrixd(m['gl_matrix'])
+    #
+    #         glColor3f (1,0,0 )
+    #         glBegin(GL_LINES)
+    #         glVertex3f(0.0, 0.0, 0.0)
+    #         glVertex3f(-1,0.0, 0.0)
+    #         glEnd( )
+    #
+    #         glColor3f ( 0,1,0 )
+    #         glBegin(GL_LINES)
+    #         glVertex3f(0.0, 0.0, 0.0)
+    #         glVertex3f( 0.0,-1, 0.0)
+    #         glEnd( )
+    #
+    #         glColor3f (0,0,1 )
+    #         glBegin(GL_LINES)
+    #         glVertex3f(0.0, 0.0, 0.0)
+    #         glVertex3f(0.0, 0.0, -1)
+    #         glEnd( )
+    #
+    #         glColor3f(1, 0.4, 0.4)
+    #         glTranslatef(0, 0, -1 / 2)
+    #         glPushMatrix()
+    #         glutWireCube(-1)
+    #
+    #         glPopMatrix()
     glPushMatrix();
-    if reference_point != None:
-        glMultMatrixf(reference_point.reshape(16))
+
+    glMultMatrixf(marker_detector.gl_pose)
     for k in markers:
-  
+
         m = markers[k]
         if m['visible']:
             glPushMatrix();
@@ -50,28 +103,28 @@ def draw_markers(markers, reference_point):
             mat = []
             m['frames_tex_update']-=1
 
-            glEnable(GL_TEXTURE_2D);
+            glEnable(GL_TEXTURE_2D)
             glBindTexture(GL_TEXTURE_2D,m['texture'])
-            
+
             glMultMatrixf(m['matrix'].reshape(16))
             vs = 0.5*features.size
-	    
-            glBegin(GL_QUADS);
+
+            glBegin(GL_QUADS)
             glTexCoord2f(0,0)
-            glVertex3f(-vs,-vs,0);
-  
+            glVertex3f(-vs,-vs,0)
+
             glTexCoord2f(1,0)
-            glVertex3f(vs,-vs,0);
-  
+            glVertex3f(vs,-vs,0)
+
             glTexCoord2f(1,1)
-            glVertex3f(vs,vs, 0);
-  
+            glVertex3f(vs,vs, 0)
+
             glTexCoord2f(0,1)
-            glVertex3f(-vs,vs,0);
-  
-            glEnd();
+            glVertex3f(-vs,vs,0)
+
+            glEnd()
             glDisable(GL_TEXTURE_2D)
-            glPopMatrix();
+            glPopMatrix()
     glPopMatrix()
 window =None
 draw_func =None
@@ -84,9 +137,9 @@ def draw():
     glDisable(GL_CULL_FACE)
 
 
-    glClearColor(0.0, 0.0, 0.0,1.)
+    glClearColor(1, 1, 1,1)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT) # Clear The Screen And The Depth Buffer
-    glColor3f(1,1,1);
+    glColor3f(1,1,1)
 
     global old_time
     try:
