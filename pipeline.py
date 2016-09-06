@@ -380,18 +380,19 @@ def draw_markers(last_markers,camera_id):
         x = i%4
 
         marker_norm[y*mark_h:y*mark_h+mark_sz,x*mark_w:x*mark_w+mark_sz]=m['debug'].reshape(mark_sz,mark_sz,3)
-        if m['visible']:
-            putText(marker_norm,'Visible',(x*mark_w+mark_sz+5,y*mark_h+10),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
-            putText(marker_norm,'T: '+str(round_digits(m['marker'].Tvec[0],3))+' '+str(round_digits(m['marker'].Tvec[1],3))+' '+str(round_digits(m['marker'].Tvec[2],3))+' ',(x*mark_w+mark_sz+5,y*mark_h+25),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
-            putText(marker_norm,'R: '+str(round_digits(m['marker'].Rvec[0]*180./np.pi,3))+' '+str(round_digits(m['marker'].Rvec[1]*180./np.pi,3))+' '+str(round_digits(m['marker'].Rvec[2]*180/np.pi,3))+' ',(x*mark_w+mark_sz+5,y*mark_h+40),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
-            # putText(marker_norm,'Error: '+str(round_digits(m['error'],5)),(x*mark_w+mark_sz+5,y*mark_h+55),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
-            print str(m['id'])+'visible'
+        # if m['visible']:
+        putText(marker_norm,'Visible',(x*mark_w+mark_sz+5,y*mark_h+10),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
+        putText(marker_norm,'T: '+str(round_digits(m['marker'].Tvec[0],3))+' '+str(round_digits(m['marker'].Tvec[1],3))+' '+str(round_digits(m['marker'].Tvec[2],3))+' ',(x*mark_w+mark_sz+5,y*mark_h+25),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
+        putText(marker_norm,'R: '+str(round_digits(m['marker'].Rvec[0]*180./np.pi,3))+' '+str(round_digits(m['marker'].Rvec[1]*180./np.pi,3))+' '+str(round_digits(m['marker'].Rvec[2]*180/np.pi,3))+' ',(x*mark_w+mark_sz+5,y*mark_h+40),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
+        # putText(marker_norm,'Error: '+str(round_digits(m['error'],5)),(x*mark_w+mark_sz+5,y*mark_h+55),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
+        print str(m['id'])+'visible'
         i=i+1
 
     imshow('Stored Markers '+camera_id,marker_norm)
 proj_matrix = []
 net_state ={}    
 camera_state ={}
+last_marker ={}
 def do_tick(draw_cam_view=True):
     global marker_detector
     # print 'in do_tick'
@@ -403,7 +404,7 @@ def do_tick(draw_cam_view=True):
     cam_view=None
     for cam_num in range(0,len(devs)):
         mark_sz = 64
-        last_marker = {}
+
         good_markers = []
         dev = devs[cam_num]
         dev_id = dev_ids[cam_num]
@@ -412,14 +413,14 @@ def do_tick(draw_cam_view=True):
             last_marker = camera_state[dev_id]
         params = cal_params.cameras [dev_id]
         # good_markers = process_image(img, params ['matrix'],params ['distortion'],params ['dist_map1'],params ['dist_map2'],dev_id,False)
-        mkr = marker_detector.detect(img,cam_param)
+        mkr = marker_detector.detect(img, cam_param, .1)
         mark_new = {}
 
         no_mkr = len(mkr)
-        cam_param.glGetProjMatrix()
-        cam_param.GetProjectionMatrix()
-        proj_matrix = cam_param.glMatrix
-        pose_matrix = cam_param.poseMatrix
+        # cam_param.glGetProjMatrix()
+        # cam_param.GetProjectionMatrix()
+        # proj_matrix = cam_param.glMatrix
+        # pose_matrix = cam_param.poseMatrix
 
 
 
@@ -440,7 +441,7 @@ def do_tick(draw_cam_view=True):
 
             mark_new['gl_matrix'] = mkr[m].glMatrixMkr
             mark_new['cam_matrix'] = proj_matrix
-            mark_new['cam_pose_matrix'] = pose_matrix
+            # mark_new['cam_pose_matrix'] = pose_matrix
             mark_new['pose'] = mkr[m].mkrPos
             mark_new['orentation'] = mkr[m].mkrOrent
             sinz =0
@@ -458,6 +459,14 @@ def do_tick(draw_cam_view=True):
             rvec = mark_new['rvec']
             tvec = mark_new['tvec']
             (pts,jacobian) = projectPoints(object_points,rvec,tvec,params ['matrix'],params ['distortion'])
+            # error = norm(pts, corns, NORM_L2) / len(pts)
+            #         m ['error'] = error                             # adds error variable to m and populates
+            #         if debug :                                      # if debug is True
+            #             for p in pts :                              # loop pts with p itter
+            #                 circle(reproj, (int(p [0] [0]), int(p [0] [1])), 2, (255, 0, 0), -1)
+            #                 if not ret or error > 0.07 :
+            #                     continue
+
             (rot_matrix,jacobian) =Rodrigues(rvec)
             rot1 =np.matrix(np.array([
                     rot_matrix[0][0],rot_matrix[0][1],rot_matrix[0][2],0,
@@ -482,30 +491,40 @@ def do_tick(draw_cam_view=True):
             mark_new['matrix'] = m_matrix
             (x, y, z) = (0, 1, 0)
 
-            good_markers += [mark_new.copy()]
+            good_markers += [mark_new]
 
         for k in last_marker:
             m = last_marker[k]
             m['last_reading'] = m['visible']
-            m['visible'] = False
-
+            # m['visible'] = False
         for m in good_markers:
             m['visible'] = True
-            if m['id'] in last_marker:
-                m2 = last_marker[m['id']]
-                # Higher alpha causes a stronger low pass filter
-                alpha = 0.5
-                if not m2['last_reading']:
-                    alpha=0
-                m['last_reading']= m2['last_reading'] 
-                m['tvec']=m['tvec']*(1.-alpha)+m2['tvec']*alpha
-                m['rvec']=m['rvec']*(1.-alpha)+m2['rvec']*alpha
-                m['matrix']=m['matrix']*(1.-alpha)+m2['matrix']*alpha
-                for k in m:
-                   m2[k]=m[k]
-            else:
-                m['last_reading'] = False
-                last_marker[m['id']] = m
+            # m['last_reading'] = False
+            # if m['id'] in last_marker:
+            #     m2 = last_marker[m['id']]
+            #     # if m2['last_reading']:
+            #     for k in m:
+            #         m2[k]=m[k]
+            #     # else:
+            #     #     last_marker[m['id']] = m
+            # else:
+            last_marker[m['id']+cam_num] = m
+
+            # if m['id'] in last_marker:
+            #     m2 = last_marker[m['id']]
+            #     # Higher alpha causes a stronger low pass filter
+            #     alpha = 0.5
+            #     if not m2['last_reading']:
+            #         alpha=0
+            #     m['last_reading']= m2['last_reading']
+            #     m['tvec']=m['tvec']*(1.-alpha)+m2['tvec']*alpha
+            #     m['rvec']=m['rvec']*(1.-alpha)+m2['rvec']*alpha
+            #     m['matrix']=m['matrix']*(1.-alpha)+m2['matrix']*alpha
+            #     for k in m:
+            #        m2[k]=m[k]
+            # else:
+            #
+            #     last_marker[m['id']] = m
 
 
 

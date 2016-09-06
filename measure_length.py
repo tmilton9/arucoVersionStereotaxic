@@ -62,9 +62,9 @@ def draw_func():
              delta_markers[k]['error'] =np.sqrt(diff)*0.2+error_old*0.8
            
           
-    pipeline.draw_markers(delta_markers,"delta");
-    pipeline.draw_markers(markers,"measured");
-    pipeline.draw_markers(ref_markers,"reference");
+    # pipeline.draw_markers(delta_markers,"delta")
+    pipeline.draw_markers(markers,"measured")
+    # pipeline.draw_markers(ref_markers,"reference")
 
 marker_detector = aruco.MarkerDetector()
 pipeline.setup_detector()

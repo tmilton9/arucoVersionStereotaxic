@@ -3,18 +3,18 @@ import cal_params
 import numpy as np
 import reference_point
 from cv2 import *
-# import aruco
-# aruco_detector =aruco.MarkerDetector
-
+import aruco
+aruco_detector =aruco.MarkerDetector
+pipeline.setup_detector()
 state ={}
 camera_state ={}
 def do_tick(draw_cam_view=False):
     global camera_state
     pipeline.do_tick(draw_cam_view)
     camera_state = pipeline.camera_state
-    global state;
+    global state
     for k in state:
-    	state[k]['cams_visible'] = 0;
+    	state[k]['cams_visible'] = 0
         state[k]['visible'] = False
       
     for cam in camera_state:

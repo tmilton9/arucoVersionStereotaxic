@@ -29,11 +29,11 @@ def visible(vis):
 def idle():
     glutPostRedisplay();
 
-def draw_markers(markers):
+def draw_markers(markers, reference_point):
+    m = markers[0]
 
-
-
-
+    proj_matrix = m['cam_matrix']
+    pose_matrix = m['cam_pose_matrix']
     # glMatrixMode(GL_MODELVIEW)
     # glLoadIdentity()
     # glMatrixMode(GL_PROJECTION)
@@ -81,50 +81,43 @@ def draw_markers(markers):
     #         glutWireCube(-1)
     #
     #         glPopMatrix()
-    glPushMatrix();
+    glPushMatrix()
+    if not 'texture' in m:
+        m['texture'] = glGenTextures(1);
+        m['frames_tex_update'] = 0
+    if m['frames_tex_update'] <= 0:
+        glBindTexture(GL_TEXTURE_2D,m['texture'])
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE)
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        m['frames_tex_update']=3
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, m['debug'].shape[0], m['debug'].shape[1], 0, GL_RGB, GL_UNSIGNED_BYTE, m['debug'])
+    mat = []
+    m['frames_tex_update']-=1
 
-    glMultMatrixf(marker_detector.gl_pose)
-    for k in markers:
+    glEnable(GL_TEXTURE_2D)
+    glBindTexture(GL_TEXTURE_2D,m['texture'])
 
-        m = markers[k]
-        if m['visible']:
-            glPushMatrix();
-            if not 'texture' in m:
-                m['texture'] = glGenTextures(1);
-                m['frames_tex_update'] = 0
-            if m['frames_tex_update'] <= 0:
-                glBindTexture(GL_TEXTURE_2D,m['texture'])
-                glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE)
-                glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)
-                glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-                glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
-                m['frames_tex_update']=3
-    	    	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, m['debug'].shape[0], m['debug'].shape[1], 0, GL_RGB, GL_UNSIGNED_BYTE, m['debug'])
-            mat = []
-            m['frames_tex_update']-=1
+    glMultMatrixf(m['matrix'].reshape(16))
+    vs = 0.5*features.size
 
-            glEnable(GL_TEXTURE_2D)
-            glBindTexture(GL_TEXTURE_2D,m['texture'])
+    glBegin(GL_QUADS)
+    glTexCoord2f(0,0)
+    glVertex3f(-vs,-vs,0)
 
-            glMultMatrixf(m['matrix'].reshape(16))
-            vs = 0.5*features.size
+    glTexCoord2f(1,0)
+    glVertex3f(vs,-vs,0)
 
-            glBegin(GL_QUADS)
-            glTexCoord2f(0,0)
-            glVertex3f(-vs,-vs,0)
+    glTexCoord2f(1,1)
+    glVertex3f(vs,vs, 0)
 
-            glTexCoord2f(1,0)
-            glVertex3f(vs,-vs,0)
+    glTexCoord2f(0,1)
+    glVertex3f(-vs,vs,0)
 
-            glTexCoord2f(1,1)
-            glVertex3f(vs,vs, 0)
-
-            glTexCoord2f(0,1)
-            glVertex3f(-vs,vs,0)
-
-            glEnd()
-            glDisable(GL_TEXTURE_2D)
-            glPopMatrix()
+    glEnd()
+    glDisable(GL_TEXTURE_2D)
+    glPopMatrix()
     glPopMatrix()
 window =None
 draw_func =None
