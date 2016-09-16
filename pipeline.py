@@ -385,7 +385,8 @@ def draw_markers(last_markers,camera_id):
         putText(marker_norm,'T: '+str(round_digits(m['marker'].Tvec[0],3))+' '+str(round_digits(m['marker'].Tvec[1],3))+' '+str(round_digits(m['marker'].Tvec[2],3))+' ',(x*mark_w+mark_sz+5,y*mark_h+25),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
         putText(marker_norm,'R: '+str(round_digits(m['marker'].Rvec[0]*180./np.pi,3))+' '+str(round_digits(m['marker'].Rvec[1]*180./np.pi,3))+' '+str(round_digits(m['marker'].Rvec[2]*180/np.pi,3))+' ',(x*mark_w+mark_sz+5,y*mark_h+40),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
         # putText(marker_norm,'Error: '+str(round_digits(m['error'],5)),(x*mark_w+mark_sz+5,y*mark_h+55),FONT_HERSHEY_SIMPLEX,0.5,(255,255,255));
-        print str(m['id'])+'visible'
+        print str(m['id' ])+'visible'
+        print str(m['mmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn67555555555555555555555555555555555555555555555555555555 v '])
         i=i+1
 
     imshow('Stored Markers '+camera_id,marker_norm)
