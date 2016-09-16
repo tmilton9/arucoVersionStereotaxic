@@ -5,8 +5,9 @@ from cv2 import *
 import gen_circlegrid
 import os
 import numpy as np
-
+itter = 0
 def calibrate_camera(cam_points, obj_points,frames, cam_id,f):
+    global itter, cameraMatrix1,cameraMatrix2,imagePoints1,imagePoints2,pointCounts,objectPoints,distCoeffs1,distCoeffs2,imageSize
     #perform calibration
     print("calibrating camera")
 
@@ -19,7 +20,21 @@ def calibrate_camera(cam_points, obj_points,frames, cam_id,f):
     print dist
     print mtx
     #optimize matrix
+    if itter ==0:
+        cameraMatrix1 = mtx
+        imagePoints1 = cam_points
+        objectPoints = obj_points
+        pointCounts = frames
+        imageSize = (w,h)
 
+    if itter ==1:
+        cameraMatrix2 = mtx
+    if cam_num == 0:
+
+
+    if cam_num == 1:
+        imagePoints2 = cam_points
+        pointCounts += frames
 
     #newcameramtx, roi=getOptimalNewCameraMatrix(mtx,dist,(w,h),0,(w,h))
     #print(newcameramtx)
@@ -66,7 +81,7 @@ def calibrate_camera(cam_points, obj_points,frames, cam_id,f):
     f.write('],dtype=np.float32),\n')
 
     f.write('    },\n')
-
+    itter +=1
 
 
 
@@ -81,7 +96,17 @@ frame_cnt = 0
 ret=0
 corners=0
 needed_good_frames = 1
-
+cameraMatrix1 = {}
+cameraMatrix2 = {}
+objectPoints = {}
+imagePoints1 = {}
+imagePoints2 = {}
+pointCounts = {}
+distCoeffs1={}
+distCoeffs2 ={}
+imageSize = {}
+R={}
+T={}
 
 dev_state =[]
 for i in range(0,len(devs)):
@@ -143,17 +168,22 @@ while(1):
 
     imshow('camera',show_frame)
     key = waitKey(5);
+
+
     #escape
     if(key==27):
         break
     if(key==32):
+
         cam_num = 0
         with open('cal_params.py','wb') as f:
             f.write('import numpy as np\n')
             f.write('cameras = {\n')
             for dev in devs:
                 state = dev_state[cam_num]
+
                 calibrate_camera(state['cal-points'],state['obj-points'],state['frames'],state['id'],f)
+
                 cam_num += 1
             f.write('}\n')
 
@@ -164,6 +194,82 @@ for k in cameras:
     (c['dist_map1'],c['dist_map2'])= cv2.initUndistortRectifyMap(c['matrix'],c['distortion'],None,c['matrix'],c['dims'],cv2.CV_32F)
 """)
         break;
+    stereoCalibrate(objectPoints, imagePoints1, imagePoints2, pointCounts, cameraMatrix1, distCoeffs1, cameraMatrix2, distCoeffs2, imageSize, R, T, E=None, F=None, term_crit=(CV_TERMCRIT_ITER+CV_TERMCRIT_EPS, 30, 1e-6), flags=CV_CALIB_FIX_INTRINSIC)
+
+    with open('stereo_params.py','wb') as s:
+        s.write('import numpy as np\n')
+        s.write('stereo_calibration\n')
+        s.write('stereo_cameraMatrix1\n')
+        for r in cameraMatrix1:
+            s.write('\n            [')
+            prepend = ' '
+            for n in r:
+                s.write(prepend + str(n));
+                prepend = ', '
+            s.write('],')
+        s.write('\n\n')
+        s.write('stereo_distCoeffs1\n')
+        for r in distCoeffs1:
+            s.write('\n            [')
+            prepend = ' '
+            for n in r:
+                s.write(prepend + str(n));
+                prepend = ', '
+            s.write('],')
+        s.write('stereo_cameraMatrix2\n')
+        for r in cameraMatrix2:
+            s.write('\n            [')
+            prepend = ' '
+            for n in r:
+                s.write(prepend + str(n));
+                prepend = ', '
+            s.write('],')
+        s.write('\n\n')
+        s.write('stereo_distCoeffs2\n')
+        for r in distCoeffs2:
+            s.write('\n            [')
+            prepend = ' '
+            for n in r:
+                s.write(prepend + str(n));
+                prepend = ', '
+            s.write('],')
+        s.write('\n\n')
+        s.write('stereo_Rvec/n')
+        for r in R:
+            s.write('\n            [')
+            prepend = ' '
+            for n in r:
+                s.write(prepend + str(n));
+                prepend = ', '
+            s.write('],')
+        s.write('stereo_Tvec\n')
+        for r in T:
+            s.write('\n            [')
+            prepend = ' '
+            for n in r:
+                s.write(prepend + str(n));
+                prepend = ', '
+            s.write('],')
+        s.write('\n\n')
+        s.write('stereo_E/n')
+        for r in E:
+            s.write('\n            [')
+            prepend = ' '
+            for n in r:
+                s.write(prepend + str(n));
+                prepend = ', '
+            s.write('],')
+        s.write('stereo_F/n')
+        for r in F:
+            s.write('\n            [')
+            prepend = ' '
+            for n in r:
+                s.write(prepend + str(n));
+                prepend = ', '
+            s.write('],')
+
+
+
     #space
 
 mcam.free(dev)
