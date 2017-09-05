@@ -30,7 +30,7 @@ def calibrate_camera(cam_points, obj_points,frames, cam_id,f):
     if itter ==1:
         cameraMatrix2 = mtx
     if cam_num == 0:
-
+        imagePoints1 = cam_points
 
     if cam_num == 1:
         imagePoints2 = cam_points

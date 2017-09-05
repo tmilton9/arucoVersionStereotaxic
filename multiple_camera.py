@@ -26,7 +26,7 @@ def draw_func():
     for c in pipeline.camera_state:
         markers = pipeline.camera_state[c]
 
-        glutil.draw_markers(markers)
+        glutil.draw_markers(markers,reference_point)
          
         pipeline.draw_markers(markers,c);
         

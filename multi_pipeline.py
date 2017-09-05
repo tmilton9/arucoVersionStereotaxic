@@ -18,7 +18,7 @@ def do_tick(draw_cam_view=False):
         state[k]['visible'] = False
       
     for cam in camera_state:
-        #pipeline.draw_markers(camera_state[cam],cam)
+        pipeline.draw_markers(camera_state[cam],cam)
         st =camera_state[cam]
         mat = np.matrix(reference_point.reference_points[cam]).reshape(4,4)
         for k in st:
